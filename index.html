@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chúc Mừng Sinh Nhật</title>
+  <!-- Phông chữ Inter hỗ trợ tiếng Việt rõ nét -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Thư viện pháo giấy -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Thư viện tạo mã QR tĩnh thuần JS (xuất trực tiếp ra Canvas / PNG) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-top: #261b3d;
+      --bg-mid: #161229;
+      --bg-bottom: #0c0a18;
+      --gold-light: #f9dfa0;
+      --gold-warm: #d9a452;
+      --gold-deep: #b37b2e;
+      --cream: #fcf7ee;
+      --cream-muted: #dfd5c5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(ellipse 80% 55% at 50% -5%, rgba(217, 164, 82, 0.16), transparent 65%),
+        radial-gradient(circle at 85% 85%, rgba(114, 72, 168, 0.2), transparent 55%),
+        linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Nền sao lấp lánh nhẹ */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 18%, rgba(249, 223, 160, 0.65), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(252, 247, 238, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 72% 22%, rgba(249, 223, 160, 0.55), transparent),
+        radial-gradient(1px 1px at 84% 58%, rgba(252, 247, 238, 0.4), transparent),
+        radial-gradient(1.2px 1.2px at 48% 12%, rgba(252, 247, 238, 0.5), transparent),
+        radial-gradient(1.4px 1.4px at 62% 84%, rgba(249, 223, 160, 0.45), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.55; }
+      to { opacity: 1; }
+    }
+
+    /* Thẻ kính mờ sang trọng */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(255, 250, 242, 0.085), rgba(255, 250, 242, 0.035));
+      border: 1px solid rgba(249, 223, 160, 0.26);
+      box-shadow:
+        0 24px 60px rgba(4, 3, 10, 0.58),
+        inset 0 1px 0 rgba(255, 244, 220, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Nút vàng đồng ấm */
+    .btn-gold {
+      background: linear-gradient(135deg, #f7d98c 0%, #d9a048 58%, #be822f 100%);
+      color: #1b1224;
+      box-shadow:
+        0 8px 24px rgba(217, 160, 72, 0.3),
+        inset 0 1px 0 rgba(255, 250, 235, 0.55);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 28px rgba(217, 160, 72, 0.42);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    /* Nút phụ viền mảnh */
+    .btn-ghost {
+      background: rgba(255, 250, 242, 0.06);
+      border: 1px solid rgba(249, 223, 160, 0.28);
+      color: var(--cream);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(249, 223, 160, 0.12);
+      border-color: rgba(249, 223, 160, 0.48);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    /* Hoạt ảnh ngọn nến lung linh */
+    .flame-group {
+      transform-origin: 110px 58px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      animation: flameFlicker 1.1s ease-in-out infinite alternate;
+    }
+
+    .flame-halo {
+      transform-origin: 110px 48px;
+      transition: opacity 0.45s ease;
+      animation: haloPulse 1.6s ease-in-out infinite alternate;
+    }
+
+    .candle-blown .flame-group {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.25);
+      animation: none;
+    }
+
+    .candle-blown .flame-halo {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes flameFlicker {
+      0% { transform: rotate(-2.5deg) scale(1, 0.96); }
+      50% { transform: rotate(1.8deg) scale(0.97, 1.05); }
+      100% { transform: rotate(-1.2deg) scale(1.03, 0.99); }
+    }
+
+    @keyframes haloPulse {
+      from { opacity: 0.42; transform: scale(0.94); }
+      to { opacity: 0.78; transform: scale(1.08); }
+    }
+
+    /* Làn khói nhẹ bay lên sau khi thổi tắt nến */
+    .smoke-path {
+      opacity: 0;
+      stroke-dasharray: 64;
+      stroke-dashoffset: 64;
+    }
+
+    .candle-blown .smoke-path {
+      animation: smokeRise 2.4s ease-out forwards;
+    }
+
+    .candle-blown .smoke-path.smoke-delay {
+      animation-delay: 0.18s;
+    }
+
+    @keyframes smokeRise {
+      0% {
+        opacity: 0;
+        stroke-dashoffset: 64;
+        transform: translateY(4px) scaleX(0.9);
+      }
+      22% {
+        opacity: 0.65;
+      }
+      75% {
+        opacity: 0.28;
+        stroke-dashoffset: 0;
+      }
+      100% {
+        opacity: 0;
+        stroke-dashoffset: -24;
+        transform: translateY(-22px) scaleX(1.2);
+      }
+    }
+
+    /* Con trỏ gõ chữ */
+    .typing-cursor::after {
+      content: '|';
+      margin-left: 2px;
+      color: var(--gold-light);
+      animation: blinkCursor 0.8s steps(2, start) infinite;
+    }
+
+    @keyframes blinkCursor {
+      to { opacity: 0; }
+    }
+
+    /* Modal chuyển động mượt */
+    .modal-backdrop {
+      background: rgba(8, 6, 16, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Canvas pháo giấy dự phòng nếu CDN bị chặn */
+    #fallbackConfettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+  <!-- Lớp sao nền nhẹ -->
+  <div class="stars-layer" aria-hidden="true"></div>
+  <!-- Canvas pháo giấy dự phòng -->
+  <canvas id="fallbackConfettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Nút bật/tắt âm thanh tinh tế ở góc trên bên phải -->
+  <button
+    id="soundToggleBtn"
+    type="button"
+    aria-label="Bật hoặc tắt nhạc sinh nhật"
+    class="btn-ghost fixed right-3 top-3 z-20 flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium sm:right-5 sm:top-5 sm:text-sm"
+  >
+    <svg id="soundIconOn" class="h-4 w-4 text-[#f9dfa0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="soundIconOff" class="hidden h-4 w-4 text-[#dfd5c5]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <span id="soundLabel">Âm thanh: Bật</span>
+  </button>
+
+  <!-- Thẻ chúc mừng sinh nhật trung tâm -->
+  <main class="glass-card relative z-10 w-full max-w-md rounded-3xl px-6 py-8 text-center sm:max-w-lg sm:px-9 sm:py-10">
+    <!-- Nhãn tuổi / dịp đặc biệt -->
+    <div class="mb-3 flex justify-center">
+      <span
+        id="ageBadge"
+        class="inline-flex items-center rounded-full border border-[#f9dfa0]/35 bg-[#f9dfa0]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#f9dfa0] uppercase"
+      >
+        Mừng Ngày Đặc Biệt
+      </span>
+    </div>
+
+    <!-- Bánh sinh nhật SVG có ngọn nến lung linh và khói nhẹ -->
+    <div class="mx-auto mb-3 flex w-full max-w-[220px] justify-center">
+      <button
+        id="cakeButton"
+        type="button"
+        title="Chạm để thổi nến"
+        aria-label="Bánh sinh nhật có nến đang cháy, chạm để thổi nến"
+        class="group relative w-full cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f9dfa0]/70"
+      >
+        <svg id="cakeSvg" viewBox="0 0 220 175" class="h-auto w-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-[1.02] group-active:scale-[0.98]" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffe7a3" stop-opacity="0.85" />
+              <stop offset="55%" stop-color="#f2a649" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#f2a649" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="flameOuter" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#fff4c4" />
+              <stop offset="52%" stop-color="#f8b64c" />
+              <stop offset="100%" stop-color="#d96b27" />
+            </linearGradient>
+            <linearGradient id="candleBody" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f5e6c8" />
+              <stop offset="48%" stop-color="#fffaf0" />
+              <stop offset="100%" stop-color="#d8be92" />
+            </linearGradient>
+            <linearGradient id="cakeTierTop" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3a2858" />
+              <stop offset="50%" stop-color="#4e3773" />
+              <stop offset="100%" stop-color="#31214c" />
+            </linearGradient>
+            <linearGradient id="cakeTierBottom" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#2c1e45" />
+              <stop offset="50%" stop-color="#3d2a5c" />
+              <stop offset="100%" stop-color="#24173a" />
+            </linearGradient>
+            <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#c98e38" />
+              <stop offset="50%" stop-color="#fae09e" />
+              <stop offset="100%" stop-color="#c98e38" />
+            </linearGradient>
+          </defs>
+
+          <!-- Hào quang ngọn nến -->
+          <circle class="flame-halo" cx="110" cy="45" r="28" fill="url(#haloGrad)" />
+
+          <!-- Làn khói nhẹ khi thổi tắt -->
+          <path class="smoke-path" d="M110 56 C104 46, 117 36, 108 24 C103 17, 112 10, 110 4" fill="none" stroke="#e9e0d2" stroke-width="2.2" stroke-linecap="round" />
+          <path class="smoke-path smoke-delay" d="M112 55 C119 44, 106 34, 115 21" fill="none" stroke="#f9dfa0" stroke-width="1.5" stroke-linecap="round" />
+
+          <!-- Ngọn lửa -->
+          <g class="flame-group">
+            <path d="M110 27 C118 39, 119 50, 110 56 C101 50, 102 39, 110 27 Z" fill="url(#flameOuter)" />
+            <path d="M110 38 C114 44, 114 50, 110 54 C106 50, 106 44, 110 38 Z" fill="#fffdf5" />
+          </g>
+
+          <!-- Bấc nến & thân nến -->
+          <line x1="110" y1="55" x2="110" y2="62" stroke="#3b261d" stroke-width="2" stroke-linecap="round" />
+          <rect x="104" y="61" width="12" height="27" rx="4" fill="url(#candleBody)" />
+          <path d="M104 71 L116 66 M104 80 L116 75" stroke="#d9a452" stroke-width="2" stroke-opacity="0.7" />
+
+          <!-- Tầng bánh trên -->
+          <rect x="64" y="88" width="92" height="31" rx="9" fill="url(#cakeTierTop)" stroke="rgba(249,223,160,0.35)" stroke-width="1.2" />
+          <!-- Lớp kem vàng đồng chảy nhẹ -->
+          <path d="M64 96 C64 90, 69 87, 74 87 L146 87 C151 87, 156 90, 156 96 L156 100 C150 100, 149 107, 143 107 C137 107, 136 99, 130 99 C124 99, 122 109, 115 109 C108 109, 106 100, 99 100 C92 100, 91 108, 84 108 C77 108, 76 100, 64 100 Z" fill="url(#goldTrim)" />
+
+          <!-- Tầng bánh dưới -->
+          <rect x="42" y="117" width="136" height="39" rx="11" fill="url(#cakeTierBottom)" stroke="rgba(249,223,160,0.3)" stroke-width="1.2" />
+          <path d="M42 125 C42 119, 48 116, 54 116 L166 116 C172 116, 178 119, 178 125 L178 129 C170 129, 168 137, 160 137 C152 137, 150 128, 142 128 C134 128, 132 138, 123 138 C114 138, 112 128, 103 128 C94 128, 92 138, 83 138 C74 138, 72 129, 63 129 C54 129, 51 136, 42 129 Z" fill="url(#goldTrim)" opacity="0.95" />
+
+          <!-- Hạt ngọc trang trí nhỏ -->
+          <circle cx="72" cy="146" r="2.3" fill="#f9dfa0" />
+          <circle cx="91" cy="146" r="2.3" fill="#f9dfa0" />
+          <circle cx="110" cy="146" r="2.3" fill="#f9dfa0" />
+          <circle cx="129" cy="146" r="2.3" fill="#f9dfa0" />
+          <circle cx="148" cy="146" r="2.3" fill="#f9dfa0" />
+
+          <!-- Đĩa bánh -->
+          <ellipse cx="110" cy="159" rx="84" ry="8" fill="url(#goldTrim)" opacity="0.88" />
+          <ellipse cx="110" cy="158" rx="72" ry="4.2" fill="#231736" opacity="0.55" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tiêu đề chúc mừng -->
+    <h1 id="headline" class="font-display mb-3 text-2xl font-bold leading-snug text-[#f9dfa0] sm:text-3xl">
+      Chúc mừng sinh nhật!
+    </h1>
+
+    <!-- Khung lời chúc có hiệu ứng gõ chữ -->
+    <div class="mx-auto mb-4 min-h-[96px] max-w-md rounded-2xl border border-[#f9dfa0]/15 bg-[#0e0b1c]/45 px-4 py-4 sm:px-5">
+      <p id="wishText" class="text-sm leading-relaxed text-[#fcf7ee] sm:text-base">
+        Chạm vào chiếc bánh hoặc nút bên dưới để thổi nến, lắng nghe giai điệu và mở lời chúc dành riêng cho bạn.
+      </p>
+      <p id="senderText" class="mt-3 hidden text-right text-xs font-medium italic text-[#f9dfa0]/90 sm:text-sm"></p>
+    </div>
+
+    <!-- Cụm nút tương tác chính -->
+    <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+      <button
+        id="primaryActionBtn"
+        type="button"
+        class="btn-gold w-full cursor-pointer rounded-full px-6 py-3.5 text-sm font-bold sm:w-auto sm:text-[15px]"
+      >
+        Thổi nến &amp; Mở thiệp
+      </button>
+      <button
+        id="relightBtn"
+        type="button"
+        class="btn-ghost hidden w-full cursor-pointer rounded-full px-5 py-3 text-sm font-medium sm:w-auto"
+      >
+        Thắp lại nến
+      </button>
+    </div>
+  </main>
+
+  <!-- Nút nhỏ tinh tế ở góc dưới để tùy chỉnh & tạo mã QR -->
+  <footer class="relative z-10 mt-6 flex w-full max-w-md justify-end sm:max-w-lg">
+    <button
+      id="openCustomizeBtn"
+      type="button"
+      class="btn-ghost inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#dfd5c5] hover:text-[#f9dfa0]"
+    >
+      <svg class="h-3.5 w-3.5 text-[#f9dfa0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        <path d="M14 14h3v3h-3z"></path>
+        <path d="M20 14v3"></path>
+        <path d="M14 20h6"></path>
+      </svg>
+      <span>Tùy chỉnh &amp; Tạo QR</span>
+    </button>
+  </footer>
+
+  <!-- Hộp thoại Tùy chỉnh & Tạo mã QR tĩnh -->
+  <div
+    id="customizeModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    class="modal-backdrop fixed inset-0 z-30 hidden items-center justify-center overflow-y-auto p-4"
+  >
+    <div class="glass-card my-auto w-full max-w-lg rounded-3xl p-5 text-left sm:p-7">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h2 id="modalTitle" class="font-display text-xl font-bold text-[#f9dfa0]">
+          Tùy chỉnh &amp; Tạo mã QR
+        </h2>
+        <button
+          id="closeCustomizeBtn"
+          type="button"
+          aria-label="Đóng hộp thoại tùy chỉnh"
+          class="btn-ghost flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-sm"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <div class="sm:col-span-2">
+          <label for="inputTo" class="mb-1 block text-xs font-medium text-[#dfd5c5]">Tên người nhận</label>
+          <input
+            id="inputTo"
+            type="text"
+            maxlength="60"
+            placeholder="Ví dụ: Minh Anh"
+            class="w-full rounded-xl border border-[#f9dfa0]/25 bg-[#0e0b1c]/70 px-3.5 py-2.5 text-sm text-[#fcf7ee] placeholder-[#dfd5c5]/40 focus:border-[#f9dfa0] focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="inputAge" class="mb-1 block text-xs font-medium text-[#dfd5c5]">Tuổi (tùy chọn)</label>
+          <input
+            id="inputAge"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="Ví dụ: 25"
+            class="w-full rounded-xl border border-[#f9dfa0]/25 bg-[#0e0b1c]/70 px-3.5 py-2.5 text-sm text-[#fcf7ee] placeholder-[#dfd5c5]/40 focus:border-[#f9dfa0] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="mt-3.5">
+        <label for="inputMsg" class="mb-1 block text-xs font-medium text-[#dfd5c5]">Lời chúc</label>
+        <textarea
+          id="inputMsg"
+          rows="3"
+          maxlength="420"
+          placeholder="Nhập lời chúc sinh nhật..."
+          class="w-full rounded-xl border border-[#f9dfa0]/25 bg-[#0e0b1c]/70 px-3.5 py-2.5 text-sm leading-relaxed text-[#fcf7ee] placeholder-[#dfd5c5]/40 focus:border-[#f9dfa0] focus:outline-none"
+        ></textarea>
+      </div>
+
+      <div class="mt-3.5">
+        <label for="inputFrom" class="mb-1 block text-xs font-medium text-[#dfd5c5]">Người gửi</label>
+        <input
+          id="inputFrom"
+          type="text"
+          maxlength="60"
+          placeholder="Ví dụ: Hội bạn thân"
+          class="w-full rounded-xl border border-[#f9dfa0]/25 bg-[#0e0b1c]/70 px-3.5 py-2.5 text-sm text-[#fcf7ee] placeholder-[#dfd5c5]/40 focus:border-[#f9dfa0] focus:outline-none"
+        />
+      </div>
+
+      <!-- Khu vực xem trước và tải mã QR tĩnh -->
+      <div class="mt-5 flex flex-col items-center gap-4 rounded-2xl border border-[#f9dfa0]/20 bg-[#0e0b1c]/55 p-4 sm:flex-row">
+        <div class="flex shrink-0 items-center justify-center rounded-2xl bg-white p-2.5 shadow-md">
+          <canvas id="qrCanvas" class="block h-auto w-36 max-w-full rounded-lg"></canvas>
+        </div>
+        <div class="w-full min-w-0 flex-1 text-center sm:text-left">
+          <p class="text-xs font-semibold text-[#f9dfa0]">Mã QR tĩnh cá nhân hóa</p>
+          <p class="mt-1 text-xs leading-relaxed text-[#dfd5c5]/85">
+            Khi quét mã này trên điện thoại, trang sẽ mở thẳng đúng tên, tuổi và lời chúc bạn vừa nhập.
+          </p>
+          <div class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+            <button
+              id="downloadQrBtn"
+              type="button"
+              class="btn-gold cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
+            >
+              Tải ảnh QR (PNG)
+            </button>
+            <button
+              id="copyLinkBtn"
+              type="button"
+              class="btn-ghost cursor-pointer rounded-full px-4 py-2 text-xs font-medium"
+            >
+              Sao chép link
+            </button>
+          </div>
+          <p id="statusFeedback" class="mt-2 min-h-[16px] text-xs text-[#f9dfa0]"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Giá trị mặc định khi chưa truyền tham số trên URL
+      const DEFAULTS = {
+        to: '',
+        age: '',
+        msg: 'Chúc tuổi mới thật nhiều sức khỏe, bình an, công việc hanh thông và mỗi ngày đều có thêm thật nhiều niềm vui trọn vẹn.',
+        from: ''
+      };
+
+      // Trạng thái hiện tại của thiệp
+      const state = {
+        to: DEFAULTS.to,
+        age: DEFAULTS.age,
+        msg: DEFAULTS.msg,
+        from: DEFAULTS.from,
+        isBlown: false,
+        soundEnabled: true,
+        typingTimer: null,
+        audioCtx: null,
+        melodyTimers: [],
+        isPlayingMelody: false
+      };
+
+      // Tham chiếu phần tử DOM
+      const ageBadge = document.getElementById('ageBadge');
+      const headline = document.getElementById('headline');
+      const wishText = document.getElementById('wishText');
+      const senderText = document.getElementById('senderText');
+      const cakeSvg = document.getElementById('cakeSvg');
+      const cakeButton = document.getElementById('cakeButton');
+      const primaryActionBtn = document.getElementById('primaryActionBtn');
+      const relightBtn = document.getElementById('relightBtn');
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+      const soundLabel = document.getElementById('soundLabel');
+
+      const openCustomizeBtn = document.getElementById('openCustomizeBtn');
+      const closeCustomizeBtn = document.getElementById('closeCustomizeBtn');
+      const customizeModal = document.getElementById('customizeModal');
+      const inputTo = document.getElementById('inputTo');
+      const inputAge = document.getElementById('inputAge');
+      const inputMsg = document.getElementById('inputMsg');
+      const inputFrom = document.getElementById('inputFrom');
+      const qrCanvas = document.getElementById('qrCanvas');
+      const downloadQrBtn = document.getElementById('downloadQrBtn');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const statusFeedback = document.getElementById('statusFeedback');
+      const fallbackCanvas = document.getElementById('fallbackConfettiCanvas');
+
+      /**
+       * Đọc tham số cá nhân hóa từ URL query (?to=...&age=...&msg=...&from=...)
+       */
+      function loadStateFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const to = (params.get('to') || '').trim();
+          const age = (params.get('age') || '').trim();
+          const msg = (params.get('msg') || '').trim();
+          const from = (params.get('from') || '').trim();
+
+          state.to = to.slice(0, 60);
+          state.age = age.slice(0, 4);
+          state.msg = (msg || DEFAULTS.msg).slice(0, 420);
+          state.from = from.slice(0, 60);
+        } catch (err) {
+          console.error('Không thể đọc tham số URL:', err);
+        }
+      }
+
+      /**
+       * Tạo đường dẫn đầy đủ chứa các tham số cá nhân hóa hiện tại
+       */
+      function buildShareUrl() {
+        const url = new URL(window.location.href);
+        url.search = '';
+        if (state.to) url.searchParams.set('to', state.to);
+        if (state.age) url.searchParams.set('age', state.age);
+        if (state.msg && state.msg !== DEFAULTS.msg) {
+          url.searchParams.set('msg', state.msg);
+        } else if (state.msg) {
+          url.searchParams.set('msg', state.msg);
+        }
+        if (state.from) url.searchParams.set('from', state.from);
+        return url.toString();
+      }
+
+      /**
+       * Đồng bộ thanh địa chỉ mà không tải lại trang
+       */
+      function syncBrowserUrl() {
+        try {
+          window.history.replaceState(null, '', buildShareUrl());
+        } catch (err) {
+          // Một số môi trường file:// hoặc sandbox hạn chế replaceState
+        }
+      }
+
+      /**
+       * Cập nhật tiêu đề, nhãn tuổi và chữ ký người gửi trên thiệp
+       */
+      function renderCardHeader() {
+        if (state.age) {
+          ageBadge.textContent = 'Mừng tuổi ' + state.age;
+        } else {
+          ageBadge.textContent = 'Mừng Ngày Đặc Biệt';
+        }
+
+        if (state.to) {
+          headline.textContent = 'Chúc mừng sinh nhật, ' + state.to + '!';
+          document.title = 'Chúc mừng sinh nhật ' + state.to;
+        } else {
+          headline.textContent = 'Chúc mừng sinh nhật!';
+          document.title = 'Chúc Mừng Sinh Nhật';
+        }
+
+        if (state.isBlown && state.from) {
+          senderText.textContent = '— Thân gửi từ ' + state.from;
+          senderText.classList.remove('hidden');
+        } else if (!state.isBlown) {
+          senderText.classList.add('hidden');
+        }
+      }
+
+      /**
+       * Hiệu ứng gõ chữ cho lời chúc
+       */
+      function startTypewriter(text) {
+        if (state.typingTimer) {
+          clearInterval(state.typingTimer);
+          state.typingTimer = null;
+        }
+
+        wishText.textContent = '';
+        wishText.classList.add('typing-cursor');
+
+        const chars = Array.from(text);
+        let idx = 0;
+
+        state.typingTimer = setInterval(function () {
+          if (idx < chars.length) {
+            wishText.textContent += chars[idx];
+            idx += 1;
+          } else {
+            clearInterval(state.typingTimer);
+            state.typingTimer = null;
+            wishText.classList.remove('typing-cursor');
+            if (state.from) {
+              senderText.textContent = '— Thân gửi từ ' + state.from;
+              senderText.classList.remove('hidden');
+            }
+          }
+        }, 28);
+      }
+
+      /**
+       * Bắn pháo giấy nhiều đợt (dùng canvas-confetti, kèm fallback tự vẽ)
+       */
+      function launchConfettiWaves() {
+        const palette = ['#f9dfa0', '#d9a452', '#fcf7ee', '#c7a4ff', '#f28482'];
+
+        if (typeof window.confetti === 'function') {
+          window.confetti({
+            particleCount: 85,
+            spread: 76,
+            startVelocity: 38,
+            origin: { x: 0.5, y: 0.62 },
+            colors: palette
+          });
+          setTimeout(function () {
+            window.confetti({
+              particleCount: 55,
+              angle: 60,
+              spread: 62,
+              origin: { x: 0.04, y: 0.68 },
+              colors: palette
+            });
+          }, 260);
+          setTimeout(function () {
+            window.confetti({
+              particleCount: 55,
+              angle: 120,
+              spread: 62,
+              origin: { x: 0.96, y: 0.68 },
+              colors: palette
+            });
+          }, 480);
+          setTimeout(function () {
+            window.confetti({
+              particleCount: 65,
+              spread: 95,
+              scalar: 0.9,
+              origin: { x: 0.5, y: 0.45 },
+              colors: palette
+            });
+          }, 760);
+          return;
+        }
+
+        runFallbackConfetti(palette);
+      }
+
+      /**
+       * Pháo giấy dự phòng trên canvas nếu CDN không khả dụng
+       */
+      function runFallbackConfetti(palette) {
+        const ctx = fallbackCanvas.getContext('2d');
+        if (!ctx) return;
+
+        fallbackCanvas.width = window.innerWidth;
+        fallbackCanvas.height = window.innerHeight;
+
+        const pieces = [];
+        for (let i = 0; i < 90; i += 1) {
+          pieces.push({
+            x: fallbackCanvas.width * 0.5,
+            y: fallbackCanvas.height * 0.58,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 12 - 4,
+            size: Math.random() * 6 + 4,
+            color: palette[i % palette.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.22,
+            life: 1
+          });
+        }
+
+        function step() {
+          ctx.clearRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
+          let alive = 0;
+          for (let i = 0; i < pieces.length; i += 1) {
+            const p = pieces[i];
+            if (p.life <= 0) continue;
+            alive += 1;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.rot += p.vrot;
+            p.life -= 0.012;
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+          if (alive > 0) {
+            requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      /**
+       * Dừng toàn bộ nốt nhạc đang hẹn giờ
+       */
+      function stopMelody() {
+        while (state.melodyTimers.length > 0) {
+          clearTimeout(state.melodyTimers.pop());
+        }
+        state.isPlayingMelody = false;
+      }
+
+      /**
+       * Phát giai điệu "Happy Birthday" nhẹ nhàng bằng Web Audio API
+       */
+      function playHappyBirthdayMelody() {
+        if (!state.soundEnabled) return;
+
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+
+          if (!state.audioCtx) {
+            state.audioCtx = new AudioContextClass();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+          }
+
+          stopMelody();
+          state.isPlayingMelody = true;
+
+          // Tần số (Hz) và trường độ (nhịp) của giai điệu Happy Birthday (giọng Fa trưởng ấm áp)
+          const notes = [
+            [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [349.23, 1.0], [329.63, 2.0],
+            [261.63, 0.75], [261.63, 0.25], [293.66, 1.0], [261.63, 1.0], [392.00, 1.0], [349.23, 2.0],
+            [261.63, 0.75], [261.63, 0.25], [523.25, 1.0], [440.00, 1.0], [349.23, 1.0], [329.63, 1.0], [293.66, 1.6],
+            [466.16, 0.75], [466.16, 0.25], [440.00, 1.0], [349.23, 1.0], [392.00, 1.0], [349.23, 2.2]
+          ];
+
+          const beatMs = 430;
+          let elapsedMs = 80;
+
+          notes.forEach(function (pair) {
+            const freq = pair[0];
+            const beats = pair[1];
+            const durationSec = (beats * beatMs) / 1000;
+
+            const timerId = setTimeout(function () {
+              if (!state.soundEnabled || !state.audioCtx) return;
+              const now = state.audioCtx.currentTime;
+
+              const osc = state.audioCtx.createOscillator();
+              const overtone = state.audioCtx.createOscillator();
+              const gain = state.audioCtx.createGain();
+
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+
+              overtone.type = 'triangle';
+              overtone.frequency.setValueAtTime(freq * 2, now);
+
+              const overtoneGain = state.audioCtx.createGain();
+              overtoneGain.gain.setValueAtTime(0.06, now);
+
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.11, now + 0.035);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.18, durationSec * 0.94));
+
+              osc.connect(gain);
+              overtone.connect(overtoneGain);
+              overtoneGain.connect(gain);
+              gain.connect(state.audioCtx.destination);
+
+              osc.start(now);
+              overtone.start(now);
+              osc.stop(now + durationSec);
+              overtone.stop(now + durationSec);
+            }, elapsedMs);
+
+            state.melodyTimers.push(timerId);
+            elapsedMs += beats * beatMs;
+          });
+
+          const doneTimer = setTimeout(function () {
+            state.isPlayingMelody = false;
+          }, elapsedMs + 100);
+          state.melodyTimers.push(doneTimer);
+        } catch (err) {
+          console.error('Lỗi phát âm thanh Web Audio:', err);
+        }
+      }
+
+      /**
+       * Xử lý khi người dùng thổi nến hoặc bấm nút bắn pháo giấy lần nữa
+       */
+      function handleCelebrate() {
+        if (!state.isBlown) {
+          state.isBlown = true;
+          cakeSvg.classList.add('candle-blown');
+          primaryActionBtn.textContent = 'Bắn pháo giấy lần nữa';
+          relightBtn.classList.remove('hidden');
+          startTypewriter(state.msg);
+          playHappyBirthdayMelody();
+        } else if (!state.isPlayingMelody && state.soundEnabled) {
+          playHappyBirthdayMelody();
+        }
+        launchConfettiWaves();
+      }
+
+      /**
+       * Thắp lại nến để trải nghiệm lại từ đầu
+       */
+      function handleRelight() {
+        stopMelody();
+        if (state.typingTimer) {
+          clearInterval(state.typingTimer);
+          state.typingTimer = null;
+        }
+        state.isBlown = false;
+        cakeSvg.classList.remove('candle-blown');
+        wishText.classList.remove('typing-cursor');
+        wishText.textContent = 'Ngọn nến đã được thắp sáng trở lại. Chạm để thổi nến và gửi điều ước nhé!';
+        senderText.classList.add('hidden');
+        primaryActionBtn.textContent = 'Thổi nến & Mở thiệp';
+        relightBtn.classList.add('hidden');
+      }
+
+      /**
+       * Vẽ mã QR tĩnh lên canvas (viền trắng chuẩn 4 module để quét nhạy)
+       */
+      function renderQrCode() {
+        const ctx = qrCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const targetUrl = buildShareUrl();
+        const canvasSize = 320;
+        qrCanvas.width = canvasSize;
+        qrCanvas.height = canvasSize;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+        try {
+          if (typeof window.qrcode !== 'function') {
+            ctx.fillStyle = '#1b1224';
+            ctx.font = '14px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Không tải được thư viện QR', canvasSize / 2, canvasSize / 2);
+            return;
+          }
+
+          const qr = window.qrcode(0, 'M');
+          // Mã hóa UTF-8 chuẩn để hỗ trợ đầy đủ dấu tiếng Việt trong URL
+          const utf8Url = unescape(encodeURIComponent(targetUrl));
+          qr.addData(utf8Url, 'Byte');
+          qr.make();
+
+          const moduleCount = qr.getModuleCount();
+          const quietZone = 4;
+          const totalModules = moduleCount + quietZone * 2;
+          const cellSize = canvasSize / totalModules;
+
+          ctx.fillStyle = '#140f24';
+          for (let row = 0; row < moduleCount; row += 1) {
+            for (let col = 0; col < moduleCount; col += 1) {
+              if (qr.isDark(row, col)) {
+                const x = Math.round((col + quietZone) * cellSize);
+                const y = Math.round((row + quietZone) * cellSize);
+                const w = Math.ceil(cellSize);
+                const h = Math.ceil(cellSize);
+                ctx.fillRect(x, y, w, h);
+              }
+            }
+          }
+        } catch (err) {
+          console.error('Lỗi tạo mã QR:', err);
+          ctx.fillStyle = '#1b1224';
+          ctx.font = '13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Nội dung quá dài để tạo QR', canvasSize / 2, canvasSize / 2);
+        }
+      }
+
+      /**
+       * Cập nhật trạng thái từ các ô nhập trong hộp thoại tùy chỉnh
+       */
+      function applyCustomizationInputs() {
+        state.to = inputTo.value.trim().slice(0, 60);
+        state.age = inputAge.value.trim().slice(0, 4);
+        const rawMsg = inputMsg.value.trim();
+        state.msg = (rawMsg || DEFAULTS.msg).slice(0, 420);
+        state.from = inputFrom.value.trim().slice(0, 60);
+
+        syncBrowserUrl();
+        renderCardHeader();
+
+        if (state.isBlown) {
+          if (state.typingTimer) {
+            clearInterval(state.typingTimer);
+            state.typingTimer = null;
+          }
+          wishText.classList.remove('typing-cursor');
+          wishText.textContent = state.msg;
+          if (state.from) {
+            senderText.textContent = '— Thân gửi từ ' + state.from;
+            senderText.classList.remove('hidden');
+          } else {
+            senderText.classList.add('hidden');
+          }
+        }
+
+        renderQrCode();
+      }
+
+      /**
+       * Hiển thị thông báo ngắn trong hộp thoại QR
+       */
+      function showFeedback(message) {
+        statusFeedback.textContent = message;
+        setTimeout(function () {
+          if (statusFeedback.textContent === message) {
+            statusFeedback.textContent = '';
+          }
+        }, 2600);
+      }
+
+      // Gắn sự kiện tương tác chính
+      primaryActionBtn.addEventListener('click', handleCelebrate);
+      cakeButton.addEventListener('click', handleCelebrate);
+      relightBtn.addEventListener('click', handleRelight);
+
+      // Bật / tắt âm thanh
+      soundToggleBtn.addEventListener('click', function () {
+        state.soundEnabled = !state.soundEnabled;
+        if (state.soundEnabled) {
+          soundIconOn.classList.remove('hidden');
+          soundIconOff.classList.add('hidden');
+          soundLabel.textContent = 'Âm thanh: Bật';
+        } else {
+          stopMelody();
+          soundIconOn.classList.add('hidden');
+          soundIconOff.classList.remove('hidden');
+          soundLabel.textContent = 'Âm thanh: Tắt';
+        }
+      });
+
+      // Mở / đóng hộp thoại tùy chỉnh & QR
+      openCustomizeBtn.addEventListener('click', function () {
+        inputTo.value = state.to;
+        inputAge.value = state.age;
+        inputMsg.value = state.msg;
+        inputFrom.value = state.from;
+        statusFeedback.textContent = '';
+        renderQrCode();
+        customizeModal.classList.remove('hidden');
+        customizeModal.classList.add('flex');
+      });
+
+      function closeModal() {
+        customizeModal.classList.add('hidden');
+        customizeModal.classList.remove('flex');
+      }
+
+      closeCustomizeBtn.addEventListener('click', closeModal);
+      customizeModal.addEventListener('click', function (event) {
+        if (event.target === customizeModal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !customizeModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      // Tự động cập nhật thiệp & QR ngay khi gõ
+      [inputTo, inputAge, inputMsg, inputFrom].forEach(function (field) {
+        field.addEventListener('input', applyCustomizationInputs);
+      });
+
+      // Tải ảnh QR định dạng PNG
+      downloadQrBtn.addEventListener('click', function () {
+        try {
+          const dataUrl = qrCanvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          const safeSlug = (state.to || 'sinh-nhat')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'sinh-nhat';
+          link.download = 'qr-chuc-mung-' + safeSlug + '.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showFeedback('Đã tải ảnh mã QR (PNG).');
+        } catch (err) {
+          console.error('Không thể tải ảnh QR:', err);
+          showFeedback('Không thể xuất ảnh QR trên trình duyệt này.');
+        }
+      });
+
+      // Sao chép đường dẫn cá nhân hóa bằng document.execCommand('copy')
+      copyLinkBtn.addEventListener('click', function () {
+        const shareUrl = buildShareUrl();
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = shareUrl;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.top = '-9999px';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, tempInput.value.length);
+          const copied = document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          if (copied) {
+            showFeedback('Đã sao chép đường dẫn cá nhân hóa.');
+          } else {
+            showFeedback('Hãy chọn và sao chép đường dẫn trên thanh địa chỉ.');
+          }
+        } catch (err) {
+          console.error('Lỗi sao chép đường dẫn:', err);
+          showFeedback('Không thể sao chép tự động.');
+        }
+      });
+
+      // Đồng bộ kích thước canvas pháo giấy dự phòng khi thay đổi màn hình
+      window.addEventListener('resize', function () {
+        if (fallbackCanvas.width > 0) {
+          fallbackCanvas.width = window.innerWidth;
+          fallbackCanvas.height = window.innerHeight;
+        }
+      });
+
+      // Khởi tạo khi trang tải xong
+      window.onload = function () {
+        loadStateFromUrl();
+        renderCardHeader();
+      };
+    })();
+  </script>
+</body>
+</html>
